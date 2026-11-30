@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#cfc7ab">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>城市公园骑行 · 纸艺立体书</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #cfc7ab; overscroll-behavior: none;
+               -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+  @supports (height: 100dvh) { html, body { height: 100dvh; } }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  .hint { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+          width: max-content; max-width: 92vw; text-align: center; font: italic 14px/1.35 Georgia, 'Times New Roman', serif;
+          color: #fff6e4; opacity: .85; letter-spacing: .03em; pointer-events: none; text-shadow: 0 1px 3px #4a3520; }
+  .title { position: fixed; left: calc(18px + env(safe-area-inset-left, 0px)); top: calc(16px + env(safe-area-inset-top, 0px)); font: 13px/1.5 Georgia, 'Times New Roman', serif; letter-spacing: .18em;
+           color: #fff4dd; opacity: .72; text-shadow: 0 1px 3px #4a3520; pointer-events: none; text-transform: uppercase; }
+  /* boot / error card: never leave the user staring at a blank page */
+  #boot { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px;
+          background: #cfc7ab; color: #3a2a18; font: 15px/1.7 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; z-index: 9; }
+  #boot .card { max-width: 620px; background: #f6efdf; border: 1px solid #b9a583; border-radius: 10px; padding: 22px 24px;
+                box-shadow: 0 10px 30px rgba(58, 42, 24, .18); }
+  #boot h1 { margin: 0 0 10px; font-size: 17px; letter-spacing: .04em; }
+  #boot p { margin: 6px 0; }
+  #boot code { background: #e7dcc6; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+  #boot .err { color: #8a2f1c; font-family: Consolas, monospace; font-size: 13px; white-space: pre-wrap; word-break: break-word;
+               background: #efe2cc; border-radius: 6px; padding: 10px; margin-top: 10px; max-height: 180px; overflow: auto; }
+  #boot.hidden { display: none; }
+  @media (max-width: 620px) {
+    .hint { font-size: 12.5px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+    .title { font-size: 11px; letter-spacing: .14em; }
+    #boot { padding: 14px; }
+    #boot .card { padding: 16px 16px; font-size: 14px; max-height: 82dvh; overflow: auto; }
+    #boot h1 { font-size: 15.5px; }
+  }
+</style>
+<script>
+  // Boot guard: any failure shows a readable card instead of a blank page.
+  (function () {
+    var pending = null, shown = false;
+    var FILE_MSG = '这个页面是用 file:// 直接打开的 —— 浏览器不允许 file:// 加载 ES module，所以场景没法启动。';
+    function draw(msg) {
+      var c = document.getElementById('boot');
+      if (!c) { pending = msg; return; }          // the body is not parsed yet: remember it
+      shown = true;
+      c.className = '';
+      c.innerHTML = '<div class="card"><h1>场景没能启动</h1>' +
+        '<p>错误信息：</p><div class="err">' + String(msg).replace(/[<>&]/g, function (ch) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;' }[ch]; }) + '</div>' +
+        '<p style="margin-top:12px">怎么打开：</p>' +
+        '<p>在项目目录里执行 <code>python run.py</code>，或者双击 <code>启动.cmd</code>，然后访问它打印出来的 <code>http://127.0.0.1:8123/</code>。' +
+        '（直接双击 index.html 不行，这是浏览器的安全限制，不是场景的问题。）</p>' +
+        '<p>另外两种可能：浏览器关掉了硬件加速 / 不支持 WebGL（换 Chrome 或 Edge）；本地端口被安全软件拦了（换端口：<code>python run.py 9000</code>）。</p></div>';
+    }
+    window.__papercraftBoot = {
+      fail: function (msg) { draw(msg); },
+      hide: function () { var c = document.getElementById('boot'); if (c) c.className = 'hidden'; }
+    };
+    window.addEventListener('error', function (e) {
+      if (location.protocol === 'file:') return;                 // the file:// card already says it
+      if (e && e.message && !shown) draw(e.message + (e.filename ? '\n' + e.filename + ':' + e.lineno : ''));
+    });
+    window.addEventListener('unhandledrejection', function (e) {
+      if (!shown) draw((e.reason && (e.reason.message || e.reason)) || 'unhandled promise rejection');
+    });
+    document.addEventListener('DOMContentLoaded', function () {
+      if (location.protocol === 'file:') { draw(FILE_MSG + '\n（被浏览器拦下的脚本：scene.js）'); return; }
+      if (pending && !shown) draw(pending);
+      var poll = setInterval(function () {
+        if (window.__papercraft && window.__papercraft.ready) { window.__papercraftBoot.hide(); clearInterval(poll); }
+      }, 250);
+      setTimeout(function () { clearInterval(poll); }, 90000);
+      setTimeout(function () {
+        var b = document.getElementById('boot');
+        if (b && b.className !== 'hidden' && !shown) {
+          var p = document.createElement('p');
+          p.style.marginTop = '12px';
+          p.textContent = '还没就绪：可能还在编译印刷贴图（一般 5-10 秒），也可能 WebGL 初始化失败。';
+          var card = b.querySelector('.card'); if (card) card.appendChild(p);
+        }
+      }, 12000);
+    });
+  })();
+</script>
+<!-- three.js 用本地副本（lib/vendor/），不走 CDN，断网也能开；papercraft/ 指向这个项目根 -->
+<script type="importmap">{ "imports": { "three": "./lib/vendor/three.module.js", "papercraft/": "./" } }</script>
+</head>
+<body>
+<div id="boot"><div class="card"><h1>正在打开这座纸艺公园…</h1><p>首次要编译 500+ 张印刷卡纸，约 5-10 秒。</p></div></div>
+<div class="title">City Park &middot; paper kit</div>
+<div class="hint" id="hint">拖动旋转视角 · 点击把世界折平 / 再立起</div>
+<script type="module" src="./scene.js"></script>
+</body>
+</html>
