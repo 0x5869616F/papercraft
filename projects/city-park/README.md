@@ -52,7 +52,7 @@ URL 参数：`?size=1080x1920` 竖屏 · `?size=1080x1350` 方一点 · `?mood=g
 | `examples/` | 技能自带示例零件（本场景未使用其内容，只参考了写法） |
 | `frames/` | 16:9 成片：`overview` 稳定帧、`midrise` 折起中、`key` 只打主光 |
 | `frames-vertical/` | 9:16 竖屏成片（同一世界自动重构图） |
-| `frames-phone/` | 780×1688 手机竖屏成片（走 LITE 模式） |
+| `frames-phone/` | 780×1688 手机竖屏成片（自动走 LITE 模式） |
 | `run.py` | 本地静态服务器 |
 
 ## 这一版做了什么
@@ -74,15 +74,21 @@ URL 参数：`?size=1080x1920` 竖屏 · `?size=1080x1350` 方一点 · `?mood=g
 
 - `viewport-fit=cover` + `env(safe-area-inset-*)`：刘海、圆角和手势条不会压住提示文字
 - `100dvh`（带 `100vh` 回退）+ `overscroll-behavior: none`：地址栏伸缩不跳、下拉不刷新
-- `maximum-scale=1, user-scalable=no`：双击不缩放（`touch-action: none` 在 canvas 上）
-- 交互用 **Pointer Events**，手指拖动和鼠标拖动同一套逻辑；canvas 自己吞掉滚动
-- 渲染缓冲 = `min(devicePixelRatio, 2)`：3x 屏手机上按 2x 出图，不炸显存
-- **LITE 模式**（`pointer: coarse` 或短边 < 620 或 竖屏比 < 0.62 自动开）：填充格子放粗 1.35 倍、跳过中间那条草甸带、粒子减半 —— 手机约 **449 个 piece**（桌面 625），Pixel 5 模拟下 **6 秒就绪**
-- 实测（Playwright Pixel 5 设备模拟，393×851，DPR 2.75）：`ready=True`、控制台零报错、拖动后相机位移 `[-10.1, 2.6, -4.4]`，触摸确实在转视角
-- 手机竖屏成片：**20 PASS / 0 WARN**（`barePct 57.3`）
+- `maximum-scale=1, user-scalable=no` + canvas `touch-action: none`：双击不缩放
+- 交互用 **Pointer Events**，手指拖动和鼠标拖动同一套逻辑
+- 渲染缓冲 = `min(devicePixelRatio, 2)`：3x 屏手机按 2x 出图，不炸显存
+- three.js 内置 `lib/vendor/`：断网也能开
+- **LITE 模式**（`pointer: coarse`、短边 < 620 或 竖屏比 < 0.62 自动开；也可 `?lite=1` 强制）：
+  填充格子放粗 1.12×、粒子减半 —— 手机约 **539 个 piece**（桌面 627）
 
-**在安卓上打开**：电脑上 `python run.py 8123 lan`（或双击 `启动.cmd`），手机会打印出一条 `http://192.168.x.x:8123/` 地址，
-同一个 Wi-Fi 下直接用 Chrome 打开。想让手机更省：地址后面加 `?lite=1`（强制精简模式）。
+竖屏实测（Playwright Pixel 5 模拟，393×851，DPR 2.75）：**5.3 秒就绪、539 pieces、控制台零报错**，
+缓冲 786×1454。
+
+竖屏成片：**780×1688 与 1080×1920 都是 20 PASS / 0 WARN**（`barePct 51.9 / 53.4`）。
+
+慢手机还能再省（页面会自动用全质量，这两个是**手动开关**）：
+`?res=0.8` 降低印刷分辨率（贴图内存更小、构建更快，但 `measure.py` 的 `printDetail`/`barePct` 会掉，
+所以没有默认开）；`?lite=1` 强制精简。
 
 ## 客观验收（脚本给的数字，不是眼睛）
 

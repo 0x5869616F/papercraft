@@ -53,7 +53,7 @@ const C = {
 
 // phones and small screens: fewer pieces, fewer particles, cheaper fill (the framing is the same)
 const LITE = /[?&]lite=1/.test(location.search) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || Math.min(innerWidth, innerHeight) < 620 || innerWidth / innerHeight < 0.62;
-const FILL = LITE ? 1.35 : 1;          // every fill grid step is multiplied by this
+const FILL = LITE ? 1.12 : 1;          // every fill grid step is multiplied by this
 const LIFEK = LITE ? 0.5 : 1;         // particle counts
 
 // The path: the park's own leading line. It bends four times in view (two sines), so it never reads as a
@@ -584,7 +584,7 @@ function buildWorld() {
     const k = rnd() < 0.55 ? 'bed' : 'rose';
     popup(...K[k](), { x, z, yaw: (rnd() - 0.5) * 0.8, scale: 0.4 + rnd() * 0.2, sway: 0.45 });
   } };
-  if (!LITE) meadow(H.inFrame);   // phones skip the extra meadow layer: build time and texture memory first
+  meadow(H.inFrame);   // the meadow is what keeps the portrait band from reading as empty lawn   // phones skip the extra meadow layer: build time and texture memory first
   // big blurred pieces overlapping the bottom edge sell the miniature scale
   rnd = P2.rng(303);
   for (const [sx, dz, s, kind] of [[-1.05, 5.4, 1.9, 'tree'], [-0.4, 6.9, 1.7, 'hedge'], [1.05, 7.4, 2.0, 'tree'], [0.35, 8.4, 1.5, 'hedge']]) {
