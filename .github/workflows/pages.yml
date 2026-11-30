@@ -1,6 +1,9 @@
 name: pages
 
-# Publishes projects/city-park as the GitHub Pages site.
+# Publishes the whole projects/ folder as the GitHub Pages site:
+#   /                 landing page linking both scenes
+#   /city-park/       the park scene
+#   /christmas-wish/  the Christmas scene
 # After the first successful run the site lives at:
 #   https://<your-user>.github.io/papercraft/
 # (Settings -> Pages -> Source must be "GitHub Actions"; this workflow asks for it with
@@ -37,6 +40,6 @@ jobs:
           enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: projects/city-park
+          path: projects
       - id: deployment
         uses: actions/deploy-pages@v4
