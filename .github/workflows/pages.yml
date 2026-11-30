@@ -13,7 +13,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'projects/city-park/**'
+      - 'projects/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
