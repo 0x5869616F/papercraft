@@ -41,5 +41,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: projects
+      - name: give the artifacts API a moment (deploy-pages reads it immediately after the upload)
+        run: sleep 20
       - id: deployment
         uses: actions/deploy-pages@v4
